@@ -1,0 +1,58 @@
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- 1. Tạo ScreenGui
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "BacktrackGui"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = playerGui
+
+-- 2. Tạo Nút Đi Lùi (TextButton)
+local backButton = Instance.new("TextButton")
+backButton.Name = "BackButton"
+backButton.Size = UDim2.new(0, 70, 0, 70) -- Kích thước nút (70x70 pixel)
+backButton.Position = UDim2.new(0.15, 0, 0.7, 0) -- Vị trí trên màn hình điện thoại
+backButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+backButton.BackgroundTransparency = 0.3
+backButton.Text = "⬇" -- Biểu tượng mũi tên đi lùi
+backButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+backButton.TextSize = 35
+backButton.Font = Enum.Font.SourceSansBold
+backButton.Parent = screenGui
+
+-- Bo tròn góc nút cho đẹp
+local uiCorner = Instance.new("UICorner")
+uiCorner.CornerRadius = UDim.new(0.3, 0)
+uiCorner.Parent = backButton
+
+-- 3. Xử lý logic di chuyển lùi
+local isHolding = false
+
+backButton.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+		isHolding = true
+	end
+end)
+
+backButton.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+		isHolding = false
+	end
+end)
+
+-- Cập nhật di chuyển mỗi khung hình khi đang nhấn giữ
+RunService.RenderStepped:Connect(function()
+	if isHolding and player.Character then
+		local humanoid = player.Character:FindFirstChildOfClass("Humanoid")
+		local hrp = player.Character:FindFirstChild("HumanoidRootPart")
+		
+		if humanoid and hrp then
+			-- Lấy hướng đằng sau của nhân vật và di chuyển
+			local backDirection = -hrp.CFrame.LookVector
+			humanoid:Move(backDirection, false)
+		end
+	end
+end)
